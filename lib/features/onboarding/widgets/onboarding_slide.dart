@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/sanctuary_colors.dart';
 import '../../../core/constants/sanctuary_spacing.dart';
 
 class OnboardingSlide extends StatelessWidget {
@@ -28,18 +27,18 @@ class OnboardingSlide extends StatelessWidget {
             height: 300,
             width: double.infinity,
             decoration: BoxDecoration(
-              color: SanctuaryColors.surfaceContainerHighest.withValues(alpha: 0.5),
+              color: Theme.of(context).colorScheme.surfaceVariant.withValues(alpha: 0.5),
               borderRadius: BorderRadius.circular(32),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(32),
               child: illustration ?? (imagePath != null 
                   ? Image.asset(imagePath!, fit: BoxFit.cover)
-                  : const Center(
+                  : Center(
                       child: Icon(
                         Icons.auto_awesome,
                         size: 64,
-                        color: SanctuaryColors.primary,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                     )),
             ),
@@ -50,7 +49,7 @@ class OnboardingSlide extends StatelessWidget {
             title,
             style: Theme.of(context).textTheme.displaySmall?.copyWith(
               fontWeight: FontWeight.bold,
-              color: SanctuaryColors.onSurface,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
             textAlign: TextAlign.center,
           ),
@@ -58,7 +57,7 @@ class OnboardingSlide extends StatelessWidget {
           Text(
             description,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              color: SanctuaryColors.onSurfaceVariant,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               height: 1.5,
             ),
             textAlign: TextAlign.center,

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import '../../core/theme/sanctuary_colors.dart';
+import 'package:intl/intl.dart';
 import '../../core/constants/sanctuary_spacing.dart';
 import '../../core/widgets/sanctuary_app_bar.dart';
 import '../tasks/presentation/bloc/task_bloc.dart';
+import '../tasks/presentation/widgets/add_task_bottom_sheet.dart';
 import '../../core/models/task_model.dart';
 
 class CalendarScreen extends StatefulWidget {
@@ -15,12 +17,20 @@ class CalendarScreen extends StatefulWidget {
 }
 
 class _CalendarScreenState extends State<CalendarScreen> {
-  final DateTime _today = DateTime(2024, 6, 11);
+  DateTime _selectedDate = DateTime.now();
+  late DateTime _focusedMonth;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusedMonth = DateTime(_selectedDate.year, _selectedDate.month);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: SanctuaryColors.surface,
+      backgroundColor: colorScheme.surface,
       appBar: const SanctuaryAppBar(
         title: 'Daily Planner',
         showProfile: false,
@@ -46,8 +56,26 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ));
                 }
                 if (state is TaskLoaded) {
-                  final priorityTasks = state.tasks.where((t) => t.priority == TaskPriority.high).toList();
-                  final normalTasks = state.tasks.where((t) => t.priority != TaskPriority.high).toList();
+                  final tasksForSelectedDate = state.tasks.where((t) {
+                    return t.dueDate.year == _selectedDate.year &&
+                        t.dueDate.month == _selectedDate.month &&
+                        t.dueDate.day == _selectedDate.day;
+                  }).toList();
+
+                  final priorityTasks = tasksForSelectedDate.where((t) => t.priority == TaskPriority.high).toList();
+                  final normalTasks = tasksForSelectedDate.where((t) => t.priority != TaskPriority.high).toList();
+
+                  if (tasksForSelectedDate.isEmpty) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(SanctuarySpacing.xl),
+                        child: Text(
+                          'No intentions for this day.',
+                          style: TextStyle(color: colorScheme.outline),
+                        ),
+                      ),
+                    );
+                  }
 
                   return Column(
                     children: [
@@ -83,8 +111,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
       floatingActionButton: Padding(
         padding: const EdgeInsets.only(bottom: 100.0),
         child: FloatingActionButton(
-          onPressed: () {},
-          backgroundColor: SanctuaryColors.primary,
+          onPressed: () {
+            showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (context) => const AddTaskBottomSheet(),
+            );
+          },
+          backgroundColor: colorScheme.primary,
           child: const Icon(LucideIcons.plus, color: Colors.white),
         ),
       ),
@@ -97,16 +132,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Column(
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'JUNE 2024',
+                DateFormat('MMMM yyyy').format(_focusedMonth).toUpperCase(),
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 1.5,
-                  color: SanctuaryColors.primary,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
               Text(
@@ -114,16 +149,24 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: SanctuaryColors.onSurface,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ],
           ),
           Row(
             children: [
-              _buildNavButton(LucideIcons.chevronLeft),
+              _buildNavButton(LucideIcons.chevronLeft, () {
+                setState(() {
+                  _focusedMonth = DateTime(_focusedMonth.year, _focusedMonth.month - 1);
+                });
+              }),
               const SizedBox(width: SanctuarySpacing.s),
-              _buildNavButton(LucideIcons.chevronRight),
+              _buildNavButton(LucideIcons.chevronRight, () {
+                setState(() {
+                  _focusedMonth = DateTime(_focusedMonth.year, _focusedMonth.month + 1);
+                });
+              }),
             ],
           ),
         ],
@@ -131,14 +174,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
-  Widget _buildNavButton(IconData icon) {
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: SanctuaryColors.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(12),
+  Widget _buildNavButton(IconData icon, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceVariant,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Icon(icon, size: 18, color: Theme.of(context).colorScheme.onSurface),
       ),
-      child: Icon(icon, size: 18, color: SanctuaryColors.onSurface),
     );
   }
 
@@ -147,7 +194,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       margin: const EdgeInsets.all(SanctuarySpacing.l),
       padding: const EdgeInsets.all(SanctuarySpacing.l),
       decoration: BoxDecoration(
-        color: SanctuaryColors.surfaceContainerLow.withValues(alpha: 0.5),
+        color: Theme.of(context).colorScheme.surfaceVariant.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(30),
       ),
       child: Column(
@@ -157,10 +204,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
             children: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].map((day) {
               return Text(
                 day,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
-                  color: SanctuaryColors.outline,
+                  color: Theme.of(context).colorScheme.outline,
                   letterSpacing: 1,
                 ),
               );
@@ -174,11 +221,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Widget _buildCalendarRows() {
-    final List<String> days = [
-      '26', '27', '28', '29', '30', '31', '1',
-      '2', '3', '4', '5', '6', '7', '8',
-      '9', '10', '11', '12', '13', '14', '15'
-    ];
+    final firstDayOfMonth = DateTime(_focusedMonth.year, _focusedMonth.month, 1);
+    final lastDayOfMonth = DateTime(_focusedMonth.year, _focusedMonth.month + 1, 0);
+    final startOffset = firstDayOfMonth.weekday % 7;
+    
+    final prevMonthLastDay = DateTime(_focusedMonth.year, _focusedMonth.month, 0);
+    
     return Column(
       children: List.generate(3, (rowIndex) {
         return Padding(
@@ -186,45 +234,64 @@ class _CalendarScreenState extends State<CalendarScreen> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: List.generate(7, (colIndex) {
-              final day = days[rowIndex * 7 + colIndex];
-              final isCurrentMonth = int.parse(day) < 20 || int.parse(day) == 1;
-              final isSelected = day == _today.day.toString();
-              final hasDots = day == '6';
+              final dayIndex = rowIndex * 7 + colIndex;
+              late DateTime currentDay;
+              
+              if (dayIndex < startOffset) {
+                currentDay = DateTime(prevMonthLastDay.year, prevMonthLastDay.month, prevMonthLastDay.day - (startOffset - dayIndex - 1));
+              } else if (dayIndex < startOffset + lastDayOfMonth.day) {
+                currentDay = DateTime(_focusedMonth.year, _focusedMonth.month, dayIndex - startOffset + 1);
+              } else {
+                currentDay = DateTime(_focusedMonth.year, _focusedMonth.month + 1, dayIndex - (startOffset + lastDayOfMonth.day) + 1);
+              }
 
-              return Column(
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: isSelected ? SanctuaryColors.primary : Colors.transparent,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Text(
-                      day,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                        color: isSelected 
-                            ? Colors.white 
-                            : (isCurrentMonth ? SanctuaryColors.onSurface : SanctuaryColors.outlineVariant),
+              final isCurrentMonth = currentDay.month == _focusedMonth.month;
+              final isSelected = currentDay.year == _selectedDate.year &&
+                                currentDay.month == _selectedDate.month &&
+                                currentDay.day == _selectedDate.day;
+              
+              return GestureDetector(
+                onTap: () => setState(() => _selectedDate = currentDay),
+                child: Column(
+                  children: [
+                    Container(
+                      width: 32,
+                      height: 32,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: isSelected ? Theme.of(context).colorScheme.primary : Colors.transparent,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(
+                        currentDay.day.toString(),
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                          color: isSelected 
+                              ? Colors.white 
+                              : (isCurrentMonth ? Theme.of(context).colorScheme.onSurface : Theme.of(context).colorScheme.outline),
+                        ),
                       ),
                     ),
-                  ),
-                  if (hasDots)
-                    const Padding(
-                      padding: EdgeInsets.only(top: 2),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.circle, size: 3, color: SanctuaryColors.primary),
-                          SizedBox(width: 2),
-                          Icon(Icons.circle, size: 3, color: SanctuaryColors.primary),
-                        ],
-                      ),
+                    const SizedBox(height: 2),
+                    // Show small dots if there are tasks for this day
+                    BlocBuilder<TaskBloc, TaskState>(
+                      builder: (context, state) {
+                        if (state is TaskLoaded) {
+                          final hasTasks = state.tasks.any((t) => 
+                            t.dueDate.year == currentDay.year &&
+                            t.dueDate.month == currentDay.month &&
+                            t.dueDate.day == currentDay.day
+                          );
+                          if (hasTasks && !isSelected) {
+                            return Icon(Icons.circle, size: 3, color: Theme.of(context).colorScheme.primary);
+                          }
+                        }
+                        return const SizedBox(height: 3);
+                      },
                     ),
-                ],
+                  ],
+                ),
               );
             }),
           ),
@@ -238,10 +305,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
       padding: const EdgeInsets.symmetric(horizontal: SanctuarySpacing.l),
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.bold,
-          color: SanctuaryColors.onSurfaceVariant,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
           letterSpacing: 2,
         ),
       ),
@@ -249,58 +316,55 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   Widget _buildPillDateSelector() {
-    final List<Map<String, String>> nextDays = [
-      {'day': 'TUE', 'num': '11'},
-      {'day': 'WED', 'num': '12'},
-      {'day': 'THU', 'num': '13'},
-      {'day': 'FRI', 'num': '14'},
-    ];
-
     return Container(
       height: 100,
       margin: const EdgeInsets.only(top: SanctuarySpacing.m),
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: SanctuarySpacing.m),
-        itemCount: nextDays.length,
+        itemCount: 14, // Show 2 weeks
         itemBuilder: (context, index) {
-          final isSelected = nextDays[index]['num'] == _today.day.toString();
-          return Container(
-            width: 75,
-            margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-            decoration: BoxDecoration(
-              color: isSelected ? SanctuaryColors.primary : Colors.white,
-              borderRadius: BorderRadius.circular(36),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                )
-              ],
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  nextDays[index]['day']!,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    color: isSelected ? Colors.white70 : SanctuaryColors.onSurfaceVariant,
+          final date = DateTime.now().add(Duration(days: index));
+          final isSelected = date.year == _selectedDate.year &&
+                            date.month == _selectedDate.month &&
+                            date.day == _selectedDate.day;
+          return GestureDetector(
+            onTap: () => setState(() => _selectedDate = date),
+            child: Container(
+              width: 75,
+              margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+              decoration: BoxDecoration(
+                color: isSelected ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.surface,
+                borderRadius: BorderRadius.circular(36),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  )
+                ],
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    DateFormat('E').format(date).toUpperCase(),
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: isSelected ? Colors.white70 : Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
-                Text(
-                  nextDays[index]['num']!,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: isSelected ? Colors.white : SanctuaryColors.onSurface,
+                  Text(
+                    date.day.toString(),
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface,
+                    ),
                   ),
-                ),
-                if (isSelected) 
-                  const SizedBox(height: 4)
-              ],
+                ],
+              ),
             ),
           );
         },
@@ -314,12 +378,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text(
+          Text(
             'TODAY\'S FOCUS',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: SanctuaryColors.onSurfaceVariant,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               letterSpacing: 1,
             ),
           ),
@@ -327,14 +391,19 @@ class _CalendarScreenState extends State<CalendarScreen> {
             builder: (context, state) {
               int remaining = 0;
               if (state is TaskLoaded) {
-                remaining = state.tasks.where((t) => !t.isCompleted).length;
+                remaining = state.tasks.where((t) {
+                  return !t.isCompleted &&
+                      t.dueDate.year == _selectedDate.year &&
+                      t.dueDate.month == _selectedDate.month &&
+                      t.dueDate.day == _selectedDate.day;
+                }).length;
               }
               return Text(
                 '$remaining Tasks Remaining',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
-                  color: SanctuaryColors.primary,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               );
             },
@@ -356,7 +425,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       margin: const EdgeInsets.symmetric(horizontal: SanctuarySpacing.l, vertical: SanctuarySpacing.s),
       padding: const EdgeInsets.all(SanctuarySpacing.l),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(30),
         boxShadow: [
           BoxShadow(
@@ -377,19 +446,19 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: SanctuaryColors.priorityHigh,
+                    color: Theme.of(context).colorScheme.errorContainer,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
                     priority,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 9,
                       fontWeight: FontWeight.bold,
-                      color: SanctuaryColors.priorityHighText,
+                      color: Theme.of(context).colorScheme.onErrorContainer,
                     ),
                   ),
                 ),
-                const Icon(LucideIcons.moreVertical, size: 16, color: SanctuaryColors.outline),
+                Icon(LucideIcons.moreVertical, size: 16, color: Theme.of(context).colorScheme.outline),
               ],
             ),
             const SizedBox(height: SanctuarySpacing.m),
@@ -398,16 +467,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: SanctuaryColors.onSurface,
+                color: Theme.of(context).colorScheme.onSurface,
                 decoration: isCompleted ? TextDecoration.lineThrough : null,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               desc,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
-                color: SanctuaryColors.onSurfaceVariant,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 height: 1.4,
               ),
             ),
@@ -418,10 +487,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 _buildAvatarStack(avatars),
                 Text(
                   time,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: SanctuaryColors.onSurfaceVariant,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -444,9 +513,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.white, width: 2),
-                image: DecorationImage(
-                  image: NetworkImage(avatars[index]),
+              ),
+              child: ClipOval(
+                child: SvgPicture.network(
+                  avatars[index],
                   fit: BoxFit.cover,
+                  placeholderBuilder: (context) => const Center(
+                    child: CircularProgressIndicator(strokeWidth: 1),
+                  ),
                 ),
               ),
             ),
@@ -468,7 +542,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       margin: const EdgeInsets.symmetric(horizontal: SanctuarySpacing.l, vertical: 4),
       padding: const EdgeInsets.all(SanctuarySpacing.m),
       decoration: BoxDecoration(
-        color: SanctuaryColors.surfaceContainerLow.withValues(alpha: 0.5),
+        color: Theme.of(context).colorScheme.surfaceVariant.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(24),
       ),
       child: Opacity(
@@ -477,11 +551,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
           children: [
             Container(
               padding: const EdgeInsets.all(10),
-              decoration: const BoxDecoration(
-                color: Colors.white,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 18, color: SanctuaryColors.primary),
+              child: Icon(icon, size: 18, color: Theme.of(context).colorScheme.primary),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -498,7 +572,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                   Text(
                     desc,
-                    style: const TextStyle(fontSize: 11, color: SanctuaryColors.onSurfaceVariant),
+                    style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -514,10 +588,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ),
                 Text(
                   type,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.bold,
-                    color: SanctuaryColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -534,7 +608,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       margin: const EdgeInsets.all(SanctuarySpacing.l),
       padding: const EdgeInsets.all(SanctuarySpacing.xl),
       decoration: BoxDecoration(
-        color: SanctuaryColors.surfaceContainerHigh.withValues(alpha: 0.5),
+        color: Theme.of(context).colorScheme.surfaceVariant.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(30),
       ),
       child: Stack(
@@ -544,7 +618,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             bottom: -20,
             child: Opacity(
               opacity: 0.1,
-              child: Icon(LucideIcons.sparkles, size: 100, color: SanctuaryColors.onSurface),
+              child: Icon(LucideIcons.sparkles, size: 100, color: Theme.of(context).colorScheme.onSurface),
             ),
           ),
           Column(
@@ -563,7 +637,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   }
                   return Text(
                     'You\'ve completed $percent% of your planned tasks this week. Take a moment to see your productivity trends.',
-                    style: const TextStyle(fontSize: 13, color: SanctuaryColors.onSurfaceVariant, height: 1.4),
+                    style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurfaceVariant, height: 1.4),
                   );
                 },
               ),
@@ -571,8 +645,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
               ElevatedButton(
                 onPressed: () {},
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: SanctuaryColors.onSurface,
-                  foregroundColor: Colors.white,
+                  backgroundColor: Theme.of(context).colorScheme.onSurface,
+                  foregroundColor: Theme.of(context).colorScheme.surface,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 ),

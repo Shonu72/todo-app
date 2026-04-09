@@ -1,43 +1,40 @@
 import 'package:flutter/material.dart';
 
 class SanctuaryColors {
-  // Primary Palette
-  static const Color primary = Color(0xFF0058BC);
-  static const Color primaryContainer = Color(0xFF0070EB);
-  static const Color onPrimary = Color(0xFFFFFFFF);
+  // Primary & Accents
+  static const Color primary = Color(0xFF007AFF);
+  static const Color primaryDark = Color(0xFF0058BC);
+  static const Color success = Color(0xFF34C759);
+  static const Color warning = Color(0xFFFF9500);
+  static const Color error = Color(0xFFFF3B30);
 
-  // Secondary & Success Palette
-  static const Color secondary = Color(0xFF006B5B);
-  static const Color success = Color(0xFF1B6A32);
+  // Light Mode Neutrals
+  static const Color lightBg = Color(0xFFFCF9F8);
+  static const Color lightSurface = Color(0xFFFFFFFF);
+  static const Color lightSurfaceVariant = Color(0xFFF2F2F7);
+  static const Color lightTextPrimary = Color(0xFF1C1B1B);
+  static const Color lightTextSecondary = Color(0xFF8E8E93);
+  static const Color lightBorder = Color(0xFFE5E5EA);
 
-  // Surfaces (The "Digital Sanctuary" Hierarchy)
-  static const Color surface = Color(0xFFFCF9F8);
-  static const Color surfaceContainerLow = Color(0xFFF6F3F2);
-  static const Color surfaceContainerLowest = Color(0xFFFFFFFF);
-  static const Color surfaceContainerHigh = Color(0xFFEBE7E7);
-  static const Color surfaceContainerHighest = Color(0xFFE5E2E1);
-  static const Color surfaceDim = Color(0xFFDCD9D9);
+  // Dark Mode Neutrals
+  static const Color darkBg = Color(0xFF0A0A0A);
+  static const Color darkSurface = Color(0xFF1C1B1B);
+  static const Color darkSurfaceVariant = Color(0xFF2C2C2E);
+  static const Color darkTextPrimary = Color(0xFFF5F5F5);
+  static const Color darkTextSecondary = Color(0xFF98989D);
+  static const Color darkBorder = Color(0xFF38383A);
 
-  // Neutral Colors
-  static const Color onSurface = Color(0xFF1C1B1B);
-  static const Color onSurfaceVariant = Color(0xFF414755);
-  static const Color outline = Color(0xFF717786);
-  static const Color outlineVariant = Color(0xFFC1C6D7);
-
-  // Status Colors
-  static const Color error = Color(0xFFBA1A1A);
-  static const Color onError = Color(0xFFFFFFFF);
+  // Semantic mappings (backwards compatibility or helper)
+  static const Color onPrimary = Colors.white;
+  static const Color onError = Colors.white;
 
   // Chart & Specific UI Colors
-  static const Color chartBarActive = Color(0xFF0070EB);
-  static const Color chartBarInactive = Color(0xFFD1D9E7);
-  static const Color peakBannerBackground = Color(0xFF0070EB);
-  static const Color priorityHigh = Color(0xFFE9F3FF);
-  static const Color priorityHighText = Color(0xFF0070EB);
+  static const Color priorityHigh = Color(0xFFFFE5E5);
+  static const Color priorityHighText = Color(0xFFFF3B30);
 
   // Gradients
   static const LinearGradient primaryGradient = LinearGradient(
-    colors: [primary, primaryContainer],
+    colors: [primary, primaryDark],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );

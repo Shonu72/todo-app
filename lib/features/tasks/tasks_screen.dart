@@ -1,23 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../core/constants/sanctuary_spacing.dart';
 import '../../core/widgets/sanctuary_app_bar.dart';
 import '../../core/widgets/task_card.dart';
-import '../../core/theme/sanctuary_colors.dart';
-import '../../core/constants/sanctuary_spacing.dart';
 import 'presentation/bloc/task_bloc.dart';
+import 'presentation/widgets/add_task_bottom_sheet.dart';
 
 class TasksScreen extends StatelessWidget {
   const TasksScreen({super.key});
 
-  void _onNavigateToDetail(BuildContext context, String id, String title, String category) {
+  void _onNavigateToDetail(
+    BuildContext context,
+    String id,
+    String title,
+    String category,
+  ) {
     context.push(
       Uri(
         path: '/task-detail/$id',
-        queryParameters: {
-          'title': title,
-          'category': category,
-        },
+        queryParameters: {'title': title, 'category': category},
       ).toString(),
     );
   }
@@ -25,7 +28,7 @@ class TasksScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: SanctuaryColors.surface,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: const SanctuaryAppBar(title: 'All Tasks', showProfile: false),
       body: BlocBuilder<TaskBloc, TaskState>(
         builder: (context, state) {
@@ -50,7 +53,12 @@ class TasksScreen extends StatelessWidget {
                   time: 'Today', // Placeholder
                   priority: task.priority,
                   isCompleted: task.isCompleted,
-                  onTap: () => _onNavigateToDetail(context, task.id, task.title, 'Intent'),
+                  onTap: () => _onNavigateToDetail(
+                    context,
+                    task.id,
+                    task.title,
+                    'Intent',
+                  ),
                   onToggle: (val) {
                     context.read<TaskBloc>().add(ToggleTaskCompletion(task));
                   },
@@ -68,10 +76,17 @@ class TasksScreen extends StatelessWidget {
         },
       ),
       floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 80.0),
+        padding: const EdgeInsets.only(bottom: 100.0),
         child: FloatingActionButton(
-          onPressed: () {},
-          backgroundColor: SanctuaryColors.primary,
+          onPressed: () {
+            showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (context) => const AddTaskBottomSheet(),
+            );
+          },
+          backgroundColor: Theme.of(context).colorScheme.primary,
           child: const Icon(Icons.add, color: Colors.white),
         ),
       ),

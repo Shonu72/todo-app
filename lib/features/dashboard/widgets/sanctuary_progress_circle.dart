@@ -1,6 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
-import '../../../core/theme/sanctuary_colors.dart';
+
 
 class SanctuaryProgressCircle extends StatelessWidget {
   final double progress; // 0.0 to 1.0
@@ -24,8 +24,8 @@ class SanctuaryProgressCircle extends StatelessWidget {
             size: Size(size, size),
             painter: _ProgressPainter(
               progress: progress,
-              backgroundColor: SanctuaryColors.surfaceContainerHigh,
-              progressColor: SanctuaryColors.primary,
+              backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
+              progressColor: Theme.of(context).colorScheme.primary,
             ),
           ),
           Column(
@@ -35,7 +35,7 @@ class SanctuaryProgressCircle extends StatelessWidget {
                 '${(progress * 100).toInt()}%',
                 style: Theme.of(context).textTheme.displayMedium?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: SanctuaryColors.onSurface,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               Text(
@@ -44,7 +44,7 @@ class SanctuaryProgressCircle extends StatelessWidget {
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 2,
-                  color: SanctuaryColors.onSurfaceVariant,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ],

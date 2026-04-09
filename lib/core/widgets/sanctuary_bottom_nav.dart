@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import '../theme/sanctuary_colors.dart';
+
 
 class SanctuaryBottomNav extends StatelessWidget {
   final int currentIndex;
@@ -17,11 +17,11 @@ class SanctuaryBottomNav extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(24, 0, 24, 32),
       decoration: BoxDecoration(
-        color: SanctuaryColors.surfaceContainerLowest,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(32.0),
         boxShadow: [
           BoxShadow(
-            color: SanctuaryColors.onSurface.withValues(alpha: 0.06),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.06),
             blurRadius: 32,
             offset: const Offset(0, 8),
           ),
@@ -89,15 +89,15 @@ class _NavItem extends StatelessWidget {
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: isSelected
-                  ? SanctuaryColors.primary
+                  ? Theme.of(context).colorScheme.primary
                   : Colors.transparent,
               shape: BoxShape.circle,
             ),
             child: Icon(
               icon,
               color: isSelected
-                  ? Colors.white
-                  : SanctuaryColors.onSurfaceVariant,
+                  ? Theme.of(context).colorScheme.onPrimary
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
               size: 24,
             ),
           ),
@@ -105,7 +105,7 @@ class _NavItem extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              color: SanctuaryColors.onSurfaceVariant,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
               fontSize: 10,
               letterSpacing: 0.5,

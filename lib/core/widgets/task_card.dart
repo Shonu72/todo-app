@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../models/task_model.dart';
-import '../theme/sanctuary_colors.dart';
+
 import '../services/haptic_service.dart';
 
 class TaskCard extends StatelessWidget {
@@ -50,16 +50,16 @@ class TaskCard extends StatelessWidget {
       secondaryBackground: _buildSwipeBackground(
         Alignment.centerRight,
         LucideIcons.trash2,
-        SanctuaryColors.error,
+        Theme.of(context).colorScheme.error,
       ),
       child: Container(
         margin: const EdgeInsets.only(bottom: 16.0),
         decoration: BoxDecoration(
-          color: SanctuaryColors.surfaceContainerLowest,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16.0),
           boxShadow: [
             BoxShadow(
-              color: SanctuaryColors.onSurface.withValues(alpha: 0.04),
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.04),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),
@@ -74,7 +74,7 @@ class TaskCard extends StatelessWidget {
                 width: 4.0,
                 margin: const EdgeInsets.all(12.0),
                 decoration: BoxDecoration(
-                  color: _getPriorityColor(),
+                  color: _getPriorityColor(context),
                   borderRadius: BorderRadius.circular(2.0),
                 ),
               ),
@@ -116,8 +116,8 @@ class TaskCard extends StatelessWidget {
                                           ? TextDecoration.lineThrough
                                           : null,
                                       color: isCompleted
-                                          ? SanctuaryColors.onSurfaceVariant
-                                          : SanctuaryColors.onSurface,
+                                          ? Theme.of(context).colorScheme.onSurfaceVariant
+                                          : Theme.of(context).colorScheme.onSurface,
                                     ),
                               ),
                               if (subtitle != null || category != null || time != null) ...[
@@ -131,10 +131,10 @@ class TaskCard extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const Icon(
+                        Icon(
                           LucideIcons.chevronRight,
                           size: 20,
-                          color: SanctuaryColors.outlineVariant,
+                          color: Theme.of(context).colorScheme.outline,
                         ),
                       ],
                     ),
@@ -161,14 +161,14 @@ class TaskCard extends StatelessWidget {
     );
   }
 
-  Color _getPriorityColor() {
+  Color _getPriorityColor(BuildContext context) {
     switch (priority) {
       case TaskPriority.high:
-        return SanctuaryColors.error;
+        return Theme.of(context).colorScheme.error;
       case TaskPriority.medium:
-        return SanctuaryColors.primary;
+        return Theme.of(context).colorScheme.primary;
       case TaskPriority.low:
-        return SanctuaryColors.outlineVariant;
+        return Theme.of(context).colorScheme.outline;
     }
   }
 }
@@ -188,12 +188,12 @@ class _CustomCheckbox extends StatelessWidget {
         width: 24,
         height: 24,
         decoration: BoxDecoration(
-          color: value ? SanctuaryColors.primary : Colors.transparent,
+          color: value ? Theme.of(context).colorScheme.primary : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: value
-                ? SanctuaryColors.primary
-                : SanctuaryColors.outlineVariant,
+                ? Theme.of(context).colorScheme.primary
+                : Theme.of(context).colorScheme.outline,
             width: 2,
           ),
         ),

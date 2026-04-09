@@ -1,74 +1,121 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+
 import 'sanctuary_colors.dart';
 
 class AppTheme {
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: SanctuaryColors.primary,
+      brightness: Brightness.light,
+      scaffoldBackgroundColor: SanctuaryColors.lightBg,
+      colorScheme: const ColorScheme.light(
         primary: SanctuaryColors.primary,
-        onPrimary: SanctuaryColors.onPrimary,
-        surface: SanctuaryColors.surface,
-        onSurface: SanctuaryColors.onSurface,
-        surfaceContainerHighest: SanctuaryColors.surfaceContainerHigh,
-        onSurfaceVariant: SanctuaryColors.onSurfaceVariant,
-        outline: SanctuaryColors.outline,
-        outlineVariant: SanctuaryColors.outlineVariant,
+        onPrimary: Colors.white,
+        secondary: SanctuaryColors.primaryDark,
+        surface: SanctuaryColors.lightSurface,
+        onSurface: SanctuaryColors.lightTextPrimary,
+        surfaceContainerHighest: SanctuaryColors.lightSurfaceVariant,
+        onSurfaceVariant: SanctuaryColors.lightTextSecondary,
+        outline: SanctuaryColors.lightBorder,
         error: SanctuaryColors.error,
-        onError: SanctuaryColors.onError,
+        onError: Colors.white,
       ),
-      textTheme: TextTheme(
-        displayLarge: GoogleFonts.inter(
-          fontSize: 56.0, // 3.5rem * 16
-          fontWeight: FontWeight.bold,
-          color: SanctuaryColors.onSurface,
-        ),
-        headlineSmall: GoogleFonts.inter(
-          fontSize: 24.0, // 1.5rem * 16
-          fontWeight: FontWeight.w600,
-          letterSpacing: -0.02 * 24.0,
-          color: SanctuaryColors.onSurface,
-        ),
-        bodyMedium: GoogleFonts.inter(
-          fontSize: 14.0, // 0.875rem * 16
-          height: 1.5,
-          color: SanctuaryColors.onSurface,
-        ),
-        labelSmall: GoogleFonts.inter(
-          fontSize: 11.0, // 0.6875rem * 16
-          fontWeight: FontWeight.w500,
-          letterSpacing: 0.05 * 11.0,
-          color: SanctuaryColors.onSurfaceVariant,
+      textTheme: GoogleFonts.interTextTheme(
+        const TextTheme(
+          displayLarge: TextStyle(
+            color: SanctuaryColors.lightTextPrimary,
+            fontWeight: FontWeight.bold,
+            letterSpacing: -1.0,
+          ),
+          headlineLarge: TextStyle(
+            color: SanctuaryColors.lightTextPrimary,
+            fontWeight: FontWeight.bold,
+            letterSpacing: -1.0,
+          ),
+          headlineSmall: TextStyle(
+            color: SanctuaryColors.lightTextPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+          bodyLarge: TextStyle(color: SanctuaryColors.lightTextPrimary),
+          bodyMedium: TextStyle(color: SanctuaryColors.lightTextSecondary),
         ),
       ),
       cardTheme: CardThemeData(
-        color: SanctuaryColors.surfaceContainerLowest,
+        color: SanctuaryColors.lightSurface,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16.0),
+          borderRadius: BorderRadius.circular(24),
+          side: const BorderSide(
+            color: SanctuaryColors.lightBorder,
+            width: 0.5,
+          ),
         ),
       ),
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
+        systemOverlayStyle: SystemUiOverlayStyle(
+          statusBarColor: Colors.transparent,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+        ),
+
+        iconTheme: IconThemeData(color: SanctuaryColors.lightTextPrimary),
       ),
     );
   }
 
   static ThemeData get darkTheme {
-    // Basic dark theme for now, focusing on the light theme as per the primary spec
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      scaffoldBackgroundColor: SanctuaryColors.darkBg,
       colorScheme: const ColorScheme.dark(
         primary: SanctuaryColors.primary,
-        surface: Color(0xFF1C1B1B),
-        onSurface: Color(0xFFFCF9F8),
+        onPrimary: Colors.white,
+        secondary: SanctuaryColors.primaryDark,
+        surface: SanctuaryColors.darkSurface,
+        onSurface: SanctuaryColors.darkTextPrimary,
+        surfaceContainerHighest: SanctuaryColors.darkSurfaceVariant,
+        onSurfaceVariant: SanctuaryColors.darkTextSecondary,
+        outline: SanctuaryColors.darkBorder,
+        error: SanctuaryColors.error,
+        onError: Colors.white,
       ),
-      textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme),
+      textTheme: GoogleFonts.interTextTheme(
+        const TextTheme(
+          displayLarge: TextStyle(
+            color: SanctuaryColors.darkTextPrimary,
+            fontWeight: FontWeight.bold,
+            letterSpacing: -1.0,
+          ),
+          headlineLarge: TextStyle(
+            color: SanctuaryColors.darkTextPrimary,
+            fontWeight: FontWeight.bold,
+            letterSpacing: -1.0,
+          ),
+          headlineSmall: TextStyle(
+            color: SanctuaryColors.darkTextPrimary,
+            fontWeight: FontWeight.w600,
+          ),
+          bodyLarge: TextStyle(color: SanctuaryColors.darkTextPrimary),
+          bodyMedium: TextStyle(color: SanctuaryColors.darkTextSecondary),
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: SanctuaryColors.darkSurface,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: false,
+        iconTheme: IconThemeData(color: SanctuaryColors.darkTextPrimary),
+      ),
     );
   }
 }

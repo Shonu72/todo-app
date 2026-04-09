@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../auth/data/auth_repository.dart';
 import '../../core/widgets/sanctuary_app_bar.dart';
 import '../../core/widgets/task_card.dart';
-import '../../core/theme/sanctuary_colors.dart';
 import '../../core/constants/sanctuary_spacing.dart';
 import '../tasks/presentation/bloc/task_bloc.dart';
+import '../../core/models/task_model.dart';
 import 'widgets/sanctuary_progress_circle.dart';
 import 'widgets/focus_area_card.dart';
 import 'widgets/daily_wisdom_card.dart';
@@ -23,7 +24,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: SanctuaryColors.surface,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: const SanctuaryAppBar(
         title: 'Morning Brief',
         showProfile: true,
@@ -101,16 +102,36 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     return const Center(child: CircularProgressIndicator());
                   }
                   if (state is TaskLoaded) {
+                    final today = DateTime.now();
                     final highImpact = state.tasks
-                        .where((t) => !t.isCompleted)
+                        .where((t) => 
+                          !t.isCompleted && 
+                          t.priority == TaskPriority.high &&
+                          t.dueDate.year == today.year &&
+                          t.dueDate.month == today.month &&
+                          t.dueDate.day == today.day
+                        )
                         .take(3)
                         .toList();
                     
+                    // Fallback to medium priority if no high impact today
                     if (highImpact.isEmpty) {
-                      return const Center(
+                      highImpact.addAll(state.tasks
+                        .where((t) => 
+                          !t.isCompleted && 
+                          t.dueDate.year == today.year &&
+                          t.dueDate.month == today.month &&
+                          t.dueDate.day == today.day
+                        )
+                        .take(3)
+                        .toList());
+                    }
+                    
+                    if (highImpact.isEmpty) {
+                      return Center(
                         child: Text(
                           'No high impact tasks remaining.',
-                          style: TextStyle(color: SanctuaryColors.outline),
+                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
                         ),
                       );
                     }
@@ -120,9 +141,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         padding: const EdgeInsets.only(bottom: SanctuarySpacing.s),
                         child: TaskCard(
                           title: task.title,
-                          category: 'Work', // Simplified for now
+                          category: 'Sanctuary', // Could use task.category if added to Task model
                           time: 'Today',
                           priority: task.priority,
+                          isCompleted: task.isCompleted,
+                          onToggle: (val) {
+                            context.read<TaskBloc>().add(ToggleTaskCompletion(task));
+                          },
                         ),
                       )).toList(),
                     );
@@ -140,21 +165,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildGreeting(BuildContext context) {
+    final userName = context.read<AuthRepository>().userName;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Good morning,',
           style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            color: SanctuaryColors.onSurfaceVariant,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontWeight: FontWeight.w400,
           ),
         ),
         Text(
-          'Focus on Clarity.',
+          '$userName.',
           style: Theme.of(context).textTheme.displaySmall?.copyWith(
             fontWeight: FontWeight.bold,
             letterSpacing: -1,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ],
@@ -164,10 +191,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 11,
         fontWeight: FontWeight.bold,
-        color: SanctuaryColors.onSurfaceVariant,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
         letterSpacing: 2,
       ),
     );

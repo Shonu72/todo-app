@@ -33,6 +33,13 @@ class DeleteTaskRequested extends TaskEvent {
   List<Object?> get props => [taskId];
 }
 
+class AddTaskRequested extends TaskEvent {
+  final Task task;
+  const AddTaskRequested(this.task);
+  @override
+  List<Object?> get props => [task];
+}
+
 // States
 abstract class TaskState extends Equatable {
   const TaskState();
@@ -50,8 +57,16 @@ class TaskLoaded extends TaskState {
   
   double get completionPercentage {
     if (tasks.isEmpty) return 0.0;
-    final completedCount = tasks.where((t) => t.isCompleted).length;
-    return (completedCount / tasks.length).clamp(0.0, 1.0);
+    final today = DateTime.now();
+    final todaysTasks = tasks.where((t) => 
+      t.dueDate.year == today.year && 
+      t.dueDate.month == today.month && 
+      t.dueDate.day == today.day
+    ).toList();
+    
+    if (todaysTasks.isEmpty) return 0.0;
+    final completedCount = todaysTasks.where((t) => t.isCompleted).length;
+    return (completedCount / todaysTasks.length).clamp(0.0, 1.0);
   }
 }
 class TaskError extends TaskState {
@@ -72,6 +87,7 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
     on<UpdateTasksLocally>(_onUpdateTasksLocally);
     on<ToggleTaskCompletion>(_onToggleTaskCompletion);
     on<DeleteTaskRequested>(_onDeleteTaskRequested);
+    on<AddTaskRequested>(_onAddTaskRequested);
 
     // Listen to repository stream
     _repository.watchTasks().listen((tasks) {
@@ -109,6 +125,15 @@ class TaskBloc extends Bloc<TaskEvent, TaskState> {
       await _repository.deleteTask(event.taskId);
     } catch (e) {
       emit(TaskError('Failed to delete task: $e'));
+    }
+  }
+
+  Future<void> _onAddTaskRequested(
+      AddTaskRequested event, Emitter<TaskState> emit) async {
+    try {
+      await _repository.addTask(event.task);
+    } catch (e) {
+      emit(TaskError('Failed to add task: $e'));
     }
   }
 }

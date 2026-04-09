@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import '../../core/theme/sanctuary_colors.dart';
+
 import '../../core/constants/sanctuary_spacing.dart';
+import '../../core/theme/presentation/bloc/theme_bloc.dart';
+import '../../core/theme/theme_repository.dart';
 import '../../core/widgets/sanctuary_app_bar.dart';
+import '../auth/data/auth_repository.dart';
+import '../../core/loading/presentation/cubit/loading_cubit.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -12,61 +19,108 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  bool _zenMode = true;
+  // We'll use Bloc for this now
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: SanctuaryColors.surface,
-      appBar: const SanctuaryAppBar(
-        title: 'Your Insights',
-        showProfile: false,
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            _buildProfileHeader(),
-            const SizedBox(height: SanctuarySpacing.l),
-            _buildWeeklyVelocityCard(),
-            const SizedBox(height: SanctuarySpacing.l),
-            _buildPeakBanner(),
-            const SizedBox(height: SanctuarySpacing.l),
-            _buildSettingsGroup([
-              _buildSettingTile(
-                icon: LucideIcons.bell,
-                title: 'Notifications',
-                subtitle: 'Mindfulness reminders & task alerts',
-              ),
-              _buildSettingTile(
-                icon: LucideIcons.user,
-                title: 'Account Private',
-                subtitle: 'Manage your profile & preferences',
-              ),
-              _buildSettingTile(
-                icon: LucideIcons.shield,
-                title: 'Privacy & Security',
-                subtitle: 'Password, Biometrics & Data',
-              ),
-            ]),
-            Padding(
-              padding: const EdgeInsets.all(SanctuarySpacing.l),
-              child: TextButton.icon(
-                onPressed: () {},
-                icon: const Icon(LucideIcons.logOut, size: 18, color: SanctuaryColors.error),
-                label: const Text(
-                  'SIGN OUT',
-                  style: TextStyle(
-                    color: SanctuaryColors.error,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.5,
+    return BlocBuilder<ThemeBloc, ThemeState>(
+      builder: (context, state) {
+        final isDarkMode = state.theme == SanctuaryTheme.dark;
+
+        return Scaffold(
+          backgroundColor: Theme.of(context).colorScheme.background,
+          appBar: const SanctuaryAppBar(
+            title: 'Your Insights',
+            showProfile: false,
+          ),
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                _buildProfileHeader(),
+                const SizedBox(height: SanctuarySpacing.l),
+                _buildWeeklyVelocityCard(),
+                const SizedBox(height: SanctuarySpacing.l),
+                _buildPeakBanner(),
+                const SizedBox(height: SanctuarySpacing.l),
+                _buildSettingsGroup(context, isDarkMode, [
+                  _buildSettingTile(
+                    icon: LucideIcons.bell,
+                    title: 'Notifications',
+                    subtitle: 'Mindfulness reminders & task alerts',
+                  ),
+                  _buildSettingTile(
+                    icon: LucideIcons.user,
+                    title: 'Account Private',
+                    subtitle: 'Manage your profile & preferences',
+                  ),
+                  _buildSettingTile(
+                    icon: LucideIcons.shield,
+                    title: 'Privacy & Security',
+                    subtitle: 'Password, Biometrics & Data',
+                  ),
+                ]),
+                Padding(
+                  padding: const EdgeInsets.all(SanctuarySpacing.l),
+                  child: TextButton.icon(
+                    onPressed: () async {
+                      final confirmed = await showDialog<bool>(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: const Text('Sign Out'),
+                          content: const Text(
+                              'Are you sure you want to leave your sanctuary?'),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context, false),
+                              child: const Text('CANCEL'),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.pop(context, true),
+                              child: Text(
+                                'SIGN OUT',
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+
+                      if (confirmed == true && context.mounted) {
+                        context.read<LoadingCubit>().show();
+                        
+                        // Simulate cleanup
+                        await Future.delayed(const Duration(seconds: 1));
+                        
+                        await context.read<AuthRepository>().clearAll();
+                        if (context.mounted) {
+                          context.read<LoadingCubit>().hide();
+                          context.go('/onboarding');
+                        }
+                      }
+                    },
+                    icon: Icon(
+                      LucideIcons.logOut,
+                      size: 18,
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                    label: Text(
+                      'SIGN OUT',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 1.5,
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                const SizedBox(height: 120),
+              ],
             ),
-            const SizedBox(height: 120),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
@@ -82,10 +136,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 height: 100,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: SanctuaryColors.primary, width: 2),
-                  image: const DecorationImage(
-                    image: NetworkImage('https://api.dicebear.com/7.x/avataaars/svg?seed=Julian'),
+                  border: Border.all(color: Theme.of(context).colorScheme.primary, width: 2),
+                ),
+                child: ClipOval(
+                  child: SvgPicture.network(
+                    'https://api.dicebear.com/7.x/avataaars/svg?seed=${context.read<AuthRepository>().userName}',
                     fit: BoxFit.cover,
+                    placeholderBuilder: (context) => const Center(
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
                   ),
                 ),
               ),
@@ -94,31 +153,38 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 bottom: 0,
                 child: Container(
                   padding: const EdgeInsets.all(6),
-                  decoration: const BoxDecoration(
-                    color: SanctuaryColors.onSurface,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.onSurface,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(LucideIcons.edit2, size: 14, color: Colors.white),
+                  child: const Icon(
+                    LucideIcons.edit2,
+                    size: 14,
+                    color: Colors.white,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: SanctuarySpacing.m),
-          const Text(
-            'Julian Thorne',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+          Text(
+            context.read<AuthRepository>().userName,
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
-          const Text(
-            'Product Designer',
-            style: TextStyle(fontSize: 14, color: SanctuaryColors.onSurfaceVariant),
+          Text(
+            context.read<AuthRepository>().userDesignation,
+            style: TextStyle(
+              fontSize: 14,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: SanctuarySpacing.m),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _buildProfileChip('Pro Member', SanctuaryColors.primary),
+              _buildProfileChip('Pro Member', Theme.of(context).colorScheme.primary),
               const SizedBox(width: 8),
-              _buildProfileChip('Focus Master', SanctuaryColors.onSurface),
+              _buildProfileChip('Focus Master', Theme.of(context).colorScheme.onSurface),
             ],
           ),
         ],
@@ -135,7 +201,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       child: Text(
         label,
-        style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: color),
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+          color: color,
+        ),
       ),
     );
   }
@@ -145,20 +215,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
       margin: const EdgeInsets.symmetric(horizontal: SanctuarySpacing.l),
       padding: const EdgeInsets.all(SanctuarySpacing.l),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(32),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.02),
             blurRadius: 20,
             offset: const Offset(0, 10),
-          )
+          ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
@@ -167,10 +237,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 1,
-                  color: SanctuaryColors.onSurfaceVariant,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
-              Icon(LucideIcons.info, size: 16, color: SanctuaryColors.outline),
+              Icon(LucideIcons.info, size: 16, color: Theme.of(context).colorScheme.outline),
             ],
           ),
           const SizedBox(height: SanctuarySpacing.l),
@@ -180,13 +250,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                _buildBar('MON', 0.6, false),
-                _buildBar('TUE', 0.8, false),
-                _buildBar('WED', 1.0, true),
-                _buildBar('THU', 0.7, false),
-                _buildBar('FRI', 0.4, false),
-                _buildBar('SAT', 0.5, false),
-                _buildBar('SUN', 0.3, false),
+                _buildBar('MON', 0.6, DateTime.now().weekday == DateTime.monday),
+                _buildBar('TUE', 0.8, DateTime.now().weekday == DateTime.tuesday),
+                _buildBar('WED', 1.0, DateTime.now().weekday == DateTime.wednesday),
+                _buildBar('THU', 0.7, DateTime.now().weekday == DateTime.thursday),
+                _buildBar('FRI', 0.4, DateTime.now().weekday == DateTime.friday),
+                _buildBar('SAT', 0.5, DateTime.now().weekday == DateTime.saturday),
+                _buildBar('SUN', 0.3, DateTime.now().weekday == DateTime.sunday),
               ],
             ),
           ),
@@ -203,7 +273,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           width: 32,
           height: 110 * heightFactor,
           decoration: BoxDecoration(
-            color: isActive ? SanctuaryColors.chartBarActive : SanctuaryColors.chartBarInactive,
+            color: isActive
+                ? Theme.of(context).colorScheme.primary
+                : Theme.of(context).colorScheme.surfaceVariant,
             borderRadius: BorderRadius.circular(8),
           ),
         ),
@@ -213,7 +285,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           style: TextStyle(
             fontSize: 10,
             fontWeight: FontWeight.bold,
-            color: isActive ? SanctuaryColors.onSurface : SanctuaryColors.outline,
+            color: isActive
+                ? Theme.of(context).colorScheme.onSurface
+                : Theme.of(context).colorScheme.outline,
           ),
         ),
       ],
@@ -225,14 +299,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       margin: const EdgeInsets.symmetric(horizontal: SanctuarySpacing.l),
       padding: const EdgeInsets.all(SanctuarySpacing.xl),
       decoration: BoxDecoration(
-        color: SanctuaryColors.peakBannerBackground,
+        color: Theme.of(context).colorScheme.primary,
         borderRadius: BorderRadius.circular(32),
         boxShadow: [
           BoxShadow(
-            color: SanctuaryColors.peakBannerBackground.withValues(alpha: 0.3),
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
             blurRadius: 20,
             offset: const Offset(0, 10),
-          )
+          ),
         ],
       ),
       child: Row(
@@ -262,59 +336,81 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(width: 16),
-          const Icon(LucideIcons.arrowRightCircle, size: 32, color: Colors.white),
+          const Icon(
+            LucideIcons.arrowRightCircle,
+            size: 32,
+            color: Colors.white,
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildSettingsGroup(List<Widget> children) {
+  Widget _buildSettingsGroup(
+    BuildContext context,
+    bool isDarkMode,
+    List<Widget> children,
+  ) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: SanctuarySpacing.l),
       decoration: BoxDecoration(
-        color: SanctuaryColors.surfaceContainerLow.withValues(alpha: 0.5),
+        color: Theme.of(context).colorScheme.surfaceVariant.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(32),
       ),
       child: Column(
-        children: [
-          _buildZenModeToggle(),
-          ...children,
-        ],
+        children: [_buildDarkModeToggle(context, isDarkMode), ...children],
       ),
     );
   }
 
-  Widget _buildZenModeToggle() {
+  Widget _buildDarkModeToggle(BuildContext context, bool isDarkMode) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: SanctuarySpacing.l, vertical: SanctuarySpacing.m),
+      padding: const EdgeInsets.symmetric(
+        horizontal: SanctuarySpacing.l,
+        vertical: SanctuarySpacing.m,
+      ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(10),
-            decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-            child: const Icon(LucideIcons.moon, size: 20, color: SanctuaryColors.primary),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              LucideIcons.moon,
+              size: 20,
+              color: Theme.of(context).colorScheme.primary,
+            ),
           ),
           const SizedBox(width: 16),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Zen Mode',
+                const Text(
+                  'Dark Mode',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                 ),
                 Text(
-                  'Focus only on what matters',
-                  style: TextStyle(fontSize: 12, color: SanctuaryColors.onSurfaceVariant),
+                  'Easier on the eyes',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
           ),
           Switch(
-            value: _zenMode,
-            onChanged: (v) => setState(() => _zenMode = v),
+            value: isDarkMode,
+            onChanged: (v) {
+              context.read<ThemeBloc>().add(
+                ChangeTheme(v ? SanctuaryTheme.dark : SanctuaryTheme.light),
+              );
+            },
             activeThumbColor: Colors.white,
-            activeTrackColor: SanctuaryColors.primary,
+            activeTrackColor: Theme.of(context).colorScheme.primary,
           ),
         ],
       ),
@@ -327,15 +423,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required String subtitle,
   }) {
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: SanctuarySpacing.l, vertical: SanctuarySpacing.xs),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: SanctuarySpacing.l,
+        vertical: SanctuarySpacing.xs,
+      ),
       leading: Container(
         padding: const EdgeInsets.all(10),
-        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-        child: Icon(icon, size: 20, color: SanctuaryColors.onSurface),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, size: 20, color: Theme.of(context).colorScheme.onSurface),
       ),
-      title: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-      subtitle: Text(subtitle, style: const TextStyle(fontSize: 12, color: SanctuaryColors.onSurfaceVariant)),
-      trailing: const Icon(LucideIcons.chevronRight, size: 18, color: SanctuaryColors.outline),
+      title: Text(
+        title,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: TextStyle(
+          fontSize: 12,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      ),
+      trailing: Icon(
+        LucideIcons.chevronRight,
+        size: 18,
+        color: Theme.of(context).colorScheme.outline,
+      ),
       onTap: () {},
     );
   }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'package:go_router/go_router.dart';
-import '../../core/theme/sanctuary_colors.dart';
 import '../../core/constants/sanctuary_spacing.dart';
 import '../../core/widgets/sanctuary_button.dart';
 import '../../core/services/haptic_service.dart';
@@ -31,7 +30,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: SanctuaryColors.surface,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: CustomScrollView(
         slivers: [
           _buildAppBar(context),
@@ -66,7 +65,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
                       child: Text(
                         'DELETE TASK',
                         style: TextStyle(
-                          color: SanctuaryColors.error.withValues(alpha: 0.7),
+                          color: Theme.of(context).colorScheme.error.withValues(alpha: 0.7),
                           fontWeight: FontWeight.bold,
                           fontSize: 11,
                           letterSpacing: 1,
@@ -85,16 +84,16 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
 
   Widget _buildAppBar(BuildContext context) {
     return SliverAppBar(
-      backgroundColor: SanctuaryColors.surface,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       elevation: 0,
       pinned: true,
       leading: IconButton(
-        icon: const Icon(LucideIcons.arrowLeft, color: SanctuaryColors.onSurface),
+        icon: Icon(LucideIcons.arrowLeft, color: Theme.of(context).colorScheme.onSurface),
         onPressed: () => context.pop(),
       ),
       actions: [
         IconButton(
-          icon: const Icon(LucideIcons.moreHorizontal, color: SanctuaryColors.onSurface),
+          icon: Icon(LucideIcons.moreHorizontal, color: Theme.of(context).colorScheme.onSurface),
           onPressed: () {},
         ),
       ],
@@ -109,15 +108,15 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: SanctuaryColors.primary.withValues(alpha: 0.1),
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               widget.category!.toUpperCase(),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
-                color: SanctuaryColors.primary,
+                color: Theme.of(context).colorScheme.primary,
                 letterSpacing: 1,
               ),
             ),
@@ -127,7 +126,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
           widget.title,
           style: Theme.of(context).textTheme.headlineMedium?.copyWith(
             fontWeight: FontWeight.bold,
-            color: SanctuaryColors.onSurface,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
       ],
@@ -137,10 +136,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 11,
         fontWeight: FontWeight.bold,
-        color: SanctuaryColors.onSurfaceVariant,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
         letterSpacing: 2,
       ),
     );
@@ -150,14 +149,14 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
     return Container(
       padding: const EdgeInsets.all(SanctuarySpacing.m),
       decoration: BoxDecoration(
-        color: SanctuaryColors.surfaceContainerHigh,
+        color: Theme.of(context).colorScheme.surfaceVariant,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: const TextField(
+      child: TextField(
         maxLines: 3,
         decoration: InputDecoration(
           hintText: 'What is the underlying goal for this task?',
-          hintStyle: TextStyle(fontSize: 14, color: SanctuaryColors.outlineVariant),
+          hintStyle: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.outline),
           border: InputBorder.none,
         ),
       ),
@@ -171,7 +170,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
         children: [
           Checkbox(
             value: task['isDone'],
-            activeColor: SanctuaryColors.primary,
+            activeColor: Theme.of(context).colorScheme.primary,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
             onChanged: (val) {
               setState(() => task['isDone'] = val);
@@ -181,7 +180,7 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
           Text(
             task['title'],
             style: TextStyle(
-              color: task['isDone'] ? SanctuaryColors.onSurfaceVariant : SanctuaryColors.onSurface,
+              color: task['isDone'] ? Theme.of(context).colorScheme.onSurfaceVariant : Theme.of(context).colorScheme.onSurface,
               decoration: task['isDone'] ? TextDecoration.lineThrough : null,
             ),
           ),
@@ -195,10 +194,10 @@ class _TaskDetailScreenState extends State<TaskDetailScreen> {
       onPressed: () {
         HapticService.light();
       },
-      icon: const Icon(LucideIcons.plus, size: 16, color: SanctuaryColors.primary),
-      label: const Text(
+      icon: Icon(LucideIcons.plus, size: 16, color: Theme.of(context).colorScheme.primary),
+      label: Text(
         'ADD SUBTASK',
-        style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: SanctuaryColors.primary),
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.primary),
       ),
     );
   }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'dart:ui';
-import '../../../core/theme/sanctuary_colors.dart';
 import '../../../core/constants/sanctuary_spacing.dart';
 
 class DailyWisdomCard extends StatelessWidget {
@@ -22,9 +21,9 @@ class DailyWisdomCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(SanctuarySpacing.l),
           decoration: BoxDecoration(
-            color: SanctuaryColors.primary.withValues(alpha: 0.05),
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.05),
             border: Border.all(
-              color: SanctuaryColors.primary.withValues(alpha: 0.1),
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
               width: 1,
             ),
             borderRadius: BorderRadius.circular(24),
@@ -32,9 +31,9 @@ class DailyWisdomCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(
+              Icon(
                 Icons.format_quote,
-                color: SanctuaryColors.primary,
+                color: Theme.of(context).colorScheme.primary,
                 size: 32,
               ),
               const SizedBox(height: SanctuarySpacing.s),
@@ -43,7 +42,7 @@ class DailyWisdomCard extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   fontStyle: FontStyle.italic,
                   fontWeight: FontWeight.w500,
-                  color: SanctuaryColors.onSurface,
+                  color: Theme.of(context).colorScheme.onSurface,
                   height: 1.4,
                 ),
               ),
@@ -53,16 +52,16 @@ class DailyWisdomCard extends StatelessWidget {
                   Container(
                     width: 20,
                     height: 1,
-                    color: SanctuaryColors.primary,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                   const SizedBox(width: SanctuarySpacing.s),
                   Text(
                     author.toUpperCase(),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 2,
-                      color: SanctuaryColors.onSurfaceVariant,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],

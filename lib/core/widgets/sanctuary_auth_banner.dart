@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/sanctuary_colors.dart';
+
 
 enum AuthBannerType { success, error }
 
@@ -63,7 +63,7 @@ class SanctuaryAuthBanner extends StatelessWidget {
                   message,
                   style: TextStyle(
                     fontSize: 13,
-                    color: SanctuaryColors.onSurfaceVariant.withValues(alpha: 0.8),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
                   ),
                 ),
               ],

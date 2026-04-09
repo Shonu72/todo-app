@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/widgets/sanctuary_button.dart';
-import '../../core/theme/sanctuary_colors.dart';
 import '../../core/constants/sanctuary_spacing.dart';
 import 'widgets/onboarding_slide.dart';
 
@@ -43,7 +42,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: SanctuaryColors.surface,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Column(
           children: [
@@ -55,7 +54,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: Text(
                   'Skip',
                   style: TextStyle(
-                    color: SanctuaryColors.onSurfaceVariant.withValues(alpha: 0.6),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -99,8 +98,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         width: _currentPage == index ? 24 : 8,
                         decoration: BoxDecoration(
                           color: _currentPage == index
-                              ? SanctuaryColors.primary
-                              : SanctuaryColors.onSurface.withValues(alpha: 0.1),
+                              ? Theme.of(context).colorScheme.primary
+                              : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -111,7 +110,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   // Primary Button
                   SanctuaryButton(
                     text: _currentPage == _slides.length - 1 ? 'Get Started' : 'Next',
-                    onPressed: () {
+                    onPressed: () async {
                       if (_currentPage < _slides.length - 1) {
                         _pageController.nextPage(
                           duration: const Duration(milliseconds: 400),
@@ -131,14 +130,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       text: TextSpan(
                         text: 'Already have an account? ',
                         style: TextStyle(
-                          color: SanctuaryColors.onSurfaceVariant,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontSize: 14,
                         ),
                         children: [
                           TextSpan(
                             text: 'Log In',
                             style: TextStyle(
-                              color: SanctuaryColors.primary,
+                              color: Theme.of(context).colorScheme.primary,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -154,4 +153,5 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       ),
     );
   }
+
 }

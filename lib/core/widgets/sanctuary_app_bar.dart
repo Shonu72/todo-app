@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/sanctuary_colors.dart';
+import 'package:flutter/services.dart';
 
 class SanctuaryAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -27,17 +27,26 @@ class SanctuaryAppBar extends StatelessWidget implements PreferredSizeWidget {
             padding: const EdgeInsets.only(right: 16.0),
             child: CircleAvatar(
               radius: 18,
-              backgroundColor: SanctuaryColors.surfaceContainerHigh,
-              child: const Icon(
+              backgroundColor: Theme.of(
+                context,
+              ).colorScheme.surfaceContainerHighest,
+              child: Icon(
                 Icons.person_outline,
                 size: 20,
-                color: SanctuaryColors.onSurface,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ),
       ],
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
+      scrolledUnderElevation: 0,
+      systemOverlayStyle: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+      ),
+
       elevation: 0,
     );
   }

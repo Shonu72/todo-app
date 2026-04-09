@@ -9,11 +9,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:digital_sanctuary/main.dart';
+import 'package:digital_sanctuary/core/theme/theme_repository.dart';
+import 'package:digital_sanctuary/features/auth/data/auth_repository.dart';
+import 'package:digital_sanctuary/core/database/database.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final themeRepository = ThemeRepository(prefs);
+    final authRepository = AuthRepository(prefs);
+    final database = AppDatabase();
+
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const DigitalSanctuaryApp());
+    await tester.pumpWidget(DigitalSanctuaryApp(
+      themeRepository: themeRepository,
+      authRepository: authRepository,
+      database: database,
+    ));
 
     // Verify that our counter starts at 0.
     expect(find.text('0'), findsOneWidget);

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/sanctuary_colors.dart';
 import '../../../core/constants/sanctuary_spacing.dart';
 
 class FocusAreaCard extends StatelessWidget {
@@ -27,11 +26,11 @@ class FocusAreaCard extends StatelessWidget {
           vertical: SanctuarySpacing.m,
         ),
         decoration: BoxDecoration(
-          color: isSelected ? SanctuaryColors.primary : SanctuaryColors.surfaceContainerHigh,
+          color: isSelected ? Theme.of(context).colorScheme.primary : Theme.of(context).colorScheme.surfaceVariant,
           borderRadius: BorderRadius.circular(20),
           boxShadow: isSelected ? [
             BoxShadow(
-              color: SanctuaryColors.primary.withValues(alpha: 0.2),
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -43,7 +42,7 @@ class FocusAreaCard extends StatelessWidget {
             Icon(
               icon,
               size: 20,
-              color: isSelected ? Colors.white : SanctuaryColors.onSurfaceVariant,
+              color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurfaceVariant,
             ),
             const SizedBox(width: SanctuarySpacing.s),
             Text(
@@ -51,7 +50,7 @@ class FocusAreaCard extends StatelessWidget {
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 13,
-                color: isSelected ? Colors.white : SanctuaryColors.onSurfaceVariant,
+                color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ],

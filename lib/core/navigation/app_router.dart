@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../features/auth/data/auth_repository.dart';
 import '../../features/onboarding/onboarding_screen.dart';
 import '../../features/auth/login_screen.dart';
 import '../../features/dashboard/dashboard_screen.dart';
@@ -17,6 +19,23 @@ class AppRouter {
   static final router = GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/onboarding',
+    redirect: (context, state) {
+      final authRepo = context.read<AuthRepository>();
+      final isOnboarded = authRepo.isOnboarded;
+      
+      final path = state.uri.path;
+      final isAuthScreen = path == '/login' || path == '/onboarding';
+      
+      if (isOnboarded && isAuthScreen) {
+        return '/dashboard';
+      }
+      
+      if (!isOnboarded && !isAuthScreen) {
+        return '/onboarding';
+      }
+      
+      return null;
+    },
     routes: [
       GoRoute(
         path: '/onboarding',

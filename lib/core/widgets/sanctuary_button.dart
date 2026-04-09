@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../theme/sanctuary_colors.dart';
+
 
 enum SanctuaryButtonStyle { primary, secondary, tertiary }
 
@@ -21,22 +21,22 @@ class SanctuaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     switch (style) {
       case SanctuaryButtonStyle.primary:
-        return _buildPrimarySubtle();
+        return _buildPrimarySubtle(context);
       case SanctuaryButtonStyle.secondary:
-        return _buildSecondarySubtle();
+        return _buildSecondarySubtle(context);
       case SanctuaryButtonStyle.tertiary:
-        return _buildTertiarySubtle();
+        return _buildTertiarySubtle(context);
     }
   }
 
-  Widget _buildPrimarySubtle() {
+  Widget _buildPrimarySubtle(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        gradient: SanctuaryColors.primaryGradient,
+        color: Theme.of(context).colorScheme.primary,
         borderRadius: BorderRadius.circular(16.0),
         boxShadow: [
           BoxShadow(
-            color: SanctuaryColors.primary.withValues(alpha: 0.2),
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -54,18 +54,20 @@ class SanctuaryButton extends StatelessWidget {
             ),
             child: Center(
               child: isLoading
-                  ? const SizedBox(
+                  ? SizedBox(
                       height: 20,
                       width: 20,
                       child: CircularProgressIndicator(
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          Theme.of(context).colorScheme.onPrimary,
+                        ),
                         strokeWidth: 2,
                       ),
                     )
                   : Text(
                       text,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onPrimary,
                         fontWeight: FontWeight.w600,
                         fontSize: 16,
                       ),
@@ -77,12 +79,12 @@ class SanctuaryButton extends StatelessWidget {
     );
   }
 
-  Widget _buildSecondarySubtle() {
+  Widget _buildSecondarySubtle(BuildContext context) {
     return OutlinedButton(
       onPressed: isLoading ? null : onPressed,
       style: OutlinedButton.styleFrom(
-        side: const BorderSide(
-          color: SanctuaryColors.outlineVariant,
+        side: BorderSide(
+          color: Theme.of(context).colorScheme.outline,
           width: 1.5,
         ),
         shape: RoundedRectangleBorder(
@@ -92,8 +94,8 @@ class SanctuaryButton extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: const TextStyle(
-          color: SanctuaryColors.onSurface,
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.onSurface,
           fontWeight: FontWeight.w600,
           fontSize: 16,
         ),
@@ -101,7 +103,7 @@ class SanctuaryButton extends StatelessWidget {
     );
   }
 
-  Widget _buildTertiarySubtle() {
+  Widget _buildTertiarySubtle(BuildContext context) {
     return TextButton(
       onPressed: isLoading ? null : onPressed,
       style: TextButton.styleFrom(
@@ -109,8 +111,8 @@ class SanctuaryButton extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: const TextStyle(
-          color: SanctuaryColors.primary,
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.primary,
           fontWeight: FontWeight.w600,
           fontSize: 16,
         ),
